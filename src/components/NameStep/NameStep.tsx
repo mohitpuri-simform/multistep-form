@@ -1,8 +1,7 @@
 import { useFormContext } from 'react-hook-form';
+import type { OnboardingFormValues } from '../../config/onboardingSteps.constant';
 
-type NameField = {
-  name: string;
-};
+type NameField = Pick<OnboardingFormValues, 'name'>;
 
 export default function NameStep() {
   const {
@@ -11,15 +10,20 @@ export default function NameStep() {
   } = useFormContext<NameField>();
 
   return (
-    <div>
-      <label htmlFor="name">Name</label>
+    <div className="form-field">
+      <label htmlFor="name" className="form-field__label">
+        Name
+      </label>
       <input
         id="name"
         type="text"
         placeholder="Enter your name"
+        className={`form-field__input${errors.name?.message ? ' form-field__input--error' : ''}`}
         {...register('name')}
       />
-      {errors.name?.message && <p>{errors.name.message}</p>}
+      {errors.name?.message && (
+        <p className="form-field__error">{errors.name.message}</p>
+      )}
     </div>
   );
 }

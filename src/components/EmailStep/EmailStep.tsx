@@ -1,8 +1,7 @@
 import { useFormContext } from 'react-hook-form';
+import type { OnboardingFormValues } from '../../config/onboardingSteps.constant';
 
-type EmailField = {
-  email: string;
-};
+type EmailField = Pick<OnboardingFormValues, 'email'>;
 
 export default function EmailStep() {
   const {
@@ -11,15 +10,20 @@ export default function EmailStep() {
   } = useFormContext<EmailField>();
 
   return (
-    <div>
-      <label htmlFor="email">Email</label>
+    <div className="form-field">
+      <label htmlFor="email" className="form-field__label">
+        Email
+      </label>
       <input
         id="email"
         type="email"
         placeholder="Enter your email"
+        className={`form-field__input${errors.email?.message ? ' form-field__input--error' : ''}`}
         {...register('email')}
       />
-      {errors.email?.message && <p>{errors.email.message}</p>}
+      {errors.email?.message && (
+        <p className="form-field__error">{errors.email.message}</p>
+      )}
     </div>
   );
 }

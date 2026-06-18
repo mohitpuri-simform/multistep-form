@@ -1,18 +1,9 @@
 import { useState } from 'react';
-import type { ComponentType } from 'react';
 import type { FieldValues, Path, UseFormReturn } from 'react-hook-form';
-import type { z } from 'zod';
-
-type StepSchema = z.ZodObject<z.ZodRawShape>;
-
-type Step = {
-  id: string;
-  component: ComponentType;
-  schema: StepSchema;
-};
+import type { Step } from '../config/onboardingSteps.constant';
 
 type UseMultiStepFormParams<TFieldValues extends FieldValues> = {
-  steps: Step[];
+  steps: Step<TFieldValues>[];
   methods: UseFormReturn<TFieldValues>;
 };
 
@@ -27,50 +18,30 @@ export function useMultiStepForm<TFieldValues extends FieldValues>({
   const isLastStep = currentStepIndex === steps.length - 1;
 
   const nextStep = () => {
-    if (isLastStep) {
-      return;
-    }
-
+    if (isLastStep) return;
     setCurrentStepIndex((prev) => prev + 1);
   };
 
   const previousStep = () => {
-    if (isFirstStep) {
-      return;
-    }
-
+    if (isFirstStep) return;
     setCurrentStepIndex((prev) => prev - 1);
   };
 
-  const goToStep = (stepIndex: number) => {
-    if (stepIndex < 0 || stepIndex >= steps.length) {
-      return;
-    }
-
-    setCurrentStepIndex(stepIndex);
-  };
-
-  const validateCurrentStep = async () => {
-    const fieldNames = Object.keys(
-      currentStep.schema.shape
-    ) as Path<TFieldValues>[];
+  const validateCurrentStep = () => {
     const result = currentStep.schema.safeParse(methods.getValues());
 
-    methods.clearErrors(fieldNames);
-
-    if (result.success) {
-      return true;
-    }
+    if (result.success) return true;
 
     for (const issue of result.error.issues) {
-      const [fieldName] = issue.path;
+      if (issue.path.length === 0) continue;
 
-      if (typeof fieldName === 'string') {
-        methods.setError(fieldName as Path<TFieldValues>, {
-          type: 'manual',
-          message: issue.message,
-        });
-      }
+      // join -> for nested fields validations
+      const fieldName = issue.path.join('.') as Path<TFieldValues>;
+
+      methods.setError(fieldName, {
+        type: 'manual',
+        message: issue.message,
+      });
     }
 
     return false;
@@ -83,7 +54,6 @@ export function useMultiStepForm<TFieldValues extends FieldValues>({
     isLastStep,
     nextStep,
     previousStep,
-    goToStep,
     validateCurrentStep,
     totalSteps: steps.length,
   };

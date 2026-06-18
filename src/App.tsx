@@ -1,15 +1,13 @@
-import { Suspense, useState } from 'react';
 import './App.css';
 import OnboardingForm from './components/OnboardingForm/OnboardingForm';
+import DynamicForm from './components/DynamicForm/DynamicForm';
 
 function App() {
-  const [val, setVal] = useState('');
-
   return (
-    <main>
+    <main className="page">
       <OnboardingForm />
-      <input type="text" onChange={(e) => setVal(e.target.value)} value={val} />
-      <Suspense fallback={<div>Loading...</div>}></Suspense>
+      <hr className="page-divider" />
+      <DynamicForm />
     </main>
   );
 }
